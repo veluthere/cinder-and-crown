@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0b0c" />
+  <link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1C8 6 5 12 5 19v12h11z' fill='%233f6fd8'/%3E%3Cpath d='M16 1c8 5 11 11 11 18v12H16z' fill='%23d8412a'/%3E%3Cpath d='M16 1v30M5 20h22M7 11l18 0' stroke='%230d0b0c' stroke-width='2'/%3E%3Ccircle cx='16' cy='18' r='5' fill='%23efe6d4' stroke='%230d0b0c' stroke-width='2'/%3E%3C/svg%3E" />
+  <title>Cinder &amp; Crown</title>
+  <meta name="claude:search" content="Cinder &amp; Crown is a 3D fantasy chess game played in the browser. The Holy Kingdom fights the Dragon Legion in a cathedral of stained glass, with animated captures, a dragon and a gryphon watching the board, and an orchestral score. Play the AI at six levels, play a friend online in a room with a code, fight a twelve-battle campaign, solve puzzles made from your own mistakes, and review your games move by move." />
+  <link rel="stylesheet" href="vendor/fonts/fonts.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="p-p" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.200" r="3.700"/><path d="M8.800 11.300h6.400l-.8 1.700c.4 2.200 1.500 4 2.900 5.500H6.700c1.400-1.500 2.500-3.300 2.900-5.500z"/><path d="M5.4 19.300h13.200l1 2.700H4.400z"/></symbol>
+      <symbol id="p-r" viewBox="0 0 24 24" fill="currentColor"><path d="M5.800 2.800h3.200v2.300h1.700V2.800h2.600v2.300H15V2.800h3.200v5.300l-2 1.800.7 8.600H7.100l.7-8.600-2-1.800z"/><path d="M5.4 19.300h13.200l1 2.700H4.400z"/></symbol>
+      <symbol id="p-b" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="2.900" r="1.600"/><path fill-rule="evenodd" d="M12 4.700c3.600 2.500 5.100 5.200 5.100 7.400 0 1.700-.9 3-2.200 3.900l1.100 2.500H8l1.100-2.500c-1.300-.9-2.200-2.200-2.200-3.900 0-2.200 1.500-4.900 5.100-7.400zm1.200 3.600l-2.700 4.100 1.300.8 2.700-4.100z"/><path d="M5.4 19.300h13.200l1 2.700H4.400z"/></symbol>
+      <symbol id="p-n" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M7.600 18.500c.1-3.700 3.200-4.700 3.500-7.500-1 1-2.500 1.500-3.800 1.600l-1.500 1.700-2.500-1.600 1.100-3.800C5.900 6.300 8 4.700 10.200 4.100L10.600 1.500l2.600 2.200c4.300.9 6.700 4.700 6.100 10.200-.2 1.700-.6 3.200-1 4.600zM9.900 6.800a.95.95 0 100 1.900.95.95 0 000-1.900z"/><path d="M5.4 19.300h13.200l1 2.700H4.400z"/></symbol>
+      <symbol id="p-q" viewBox="0 0 24 24" fill="currentColor"><circle cx="3.900" cy="6" r="1.400"/><circle cx="8.700" cy="3.600" r="1.400"/><circle cx="15.300" cy="3.600" r="1.400"/><circle cx="20.100" cy="6" r="1.400"/><path d="M4 7.400l3.700 3.700 1-6.300L12 10.400l3.300-5.600 1 6.300L20 7.400l-2.300 11.100H6.300z"/><path d="M5.4 19.300h13.200l1 2.700H4.400z"/></symbol>
+      <symbol id="p-k" viewBox="0 0 24 24" fill="currentColor"><path d="M11 1.200h2v1.700h1.900v2H13v2c3.300-1 7.200.5 7.200 4.100 0 2.700-1.900 5.200-3.400 7.500H7.200c-1.500-2.300-3.400-4.800-3.400-7.500 0-3.600 3.900-5.100 7.200-4.100v-2H9.100v-2H11z"/><path d="M5.4 19.300h13.200l1 2.700H4.400z"/></symbol>
+      <symbol id="t-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.500 6L4.500 11l5 5"/><path d="M5 11h9.500a4.750 4.750 0 010 9.500H10"/></symbol>
+      <symbol id="t-hint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.500h6M10 20.800h4"/><path d="M12 3.200a6.300 6.300 0 00-3.700 11.400c.5.400.7.900.7 1.500h6c0-.6.2-1.100.7-1.500A6.300 6.300 0 0012 3.200z"/></symbol>
+      <symbol id="t-above" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.500L20.500 12 12 20.500 3.500 12z"/><path d="M7.750 7.750l8.500 8.500M16.250 7.750l-8.500 8.500"/></symbol>
+      <symbol id="t-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.500 4v14.500M7.500 18.500L4 15M7.500 18.500L11 15"/><path d="M16.500 20V5.500M16.500 5.500L13 9M16.500 5.500L20 9"/></symbol>
+      <symbol id="t-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.500h16M4 12h16M4 17.500h16"/></symbol>
+      <symbol id="t-moves" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/></symbol>
+      <symbol id="t-first" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5.500v13M18 5.500L9.500 12l8.500 6.500z"/></symbol>
+      <symbol id="t-prev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5.500L8 12l7 6.500"/></symbol>
+      <symbol id="t-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.500L16 12l-7 6.500"/></symbol>
+      <symbol id="t-last" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5.500v13M6 5.500l8.500 6.500L6 18.500z"/></symbol>
+      <symbol id="t-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.500 5l11 7-11 7z"/></symbol>
+      <symbol id="t-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.500 5.500v13M15.500 5.500v13"/></symbol>
+      <symbol id="t-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.500 12h-15M10.500 6l-6 6 6 6"/></symbol>
+      <symbol id="t-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.900 6.500 7.100.7-5.300 4.700 1.500 7L12 17.300 5.800 20.900l1.500-7L2 9.200l7.100-.7z"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 32 32">
+        <g fill="currentColor">
+          <path d="M16 1.5l2 7.2-2 1.3-2-1.3zM16 30.5l-2-7.2 2-1.3 2 1.3zM1.5 16l7.2-2 1.3 2-1.3 2zM30.5 16l-7.2 2-1.3-2 1.3-2z"/>
+          <path d="M5.7 5.7l6.2 4.1-.5 1.6-1.6.5zM26.3 26.3l-6.2-4.1.5-1.6 1.6-.5zM26.3 5.7l-4.1 6.2-1.6-.5-.5-1.6zM5.7 26.3l4.1-6.2 1.6.5.5 1.6z" opacity=".8"/>
+          <circle cx="16" cy="16" r="6.2"/>
+        </g>
+        <circle cx="16" cy="16" r="4.2" fill="none" stroke="#1a1206" stroke-width="1.1" opacity=".55"/>
+        <path d="M16 12.6v6.8M13.2 15h5.6" stroke="#1a1206" stroke-width="1.3" stroke-linecap="round" opacity=".6"/>
+      </symbol>
+      <symbol id="i-dragon" viewBox="0 0 32 32">
+        <path fill="currentColor" d="M5 30c-.6-4.6.2-9 2.6-12.6L6.2 12 1.5 4.2l7.4 4.6 2.7 1.6c1.6-.9 3.6-1.4 5.8-1.3l3.4-4.4-.6 4.9c2.4.6 4.7 1.7 6.8 3.2l2.6.6-.4 2.4-2.2 1.1-6.3.7 7.4 2.2-1 2.6-4.2.9-6.1-1.1c-1.4 1.6-2.4 3.6-2.8 6.2l-.5 2.8z"/>
+        <path fill="currentColor" d="M5.3 27.2L1.8 26l3.6-2.2zM6 22.4l-3.4-1.6 3.9-1.8zM7.2 17.8l-3-2 3.6-1.1z"/>
+        <path fill="#1a0604" d="M15.2 13.2c1.6-.6 3.2-.5 4.6.2-1.2 1-2.8 1.5-4.6 1.2z"/>
+        <path fill="#1a0604" opacity=".55" d="M9.5 19.5c1.2 2.4 1.4 5 .9 7.8l-1.4.2c.3-2.7.2-5.4.5-8z"/>
+      </symbol>
+    </defs>
+  </svg>
+  <div id="scene" aria-label="3D chess board. Press / to type a move." role="application"></div>
+  <div id="shade" aria-hidden="true"></div>
+  <div id="badgesLayer" class="hidden" aria-hidden="true"></div>
+  <div id="srAnnounce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- The two commanders. The one across the board sits at the top, the one nearest the viewer below -->
+  <div id="sides">
+    <aside class="plate holy" id="cardW" aria-label="Holy Kingdom">
+      <div class="crest" aria-hidden="true"></div>
+      <div class="who">
+        <h2>Holy Kingdom</h2>
+        <div class="role" id="roleW">You</div>
+      </div>
+      <div class="clock hidden" id="clockW" role="timer" aria-label="Holy Kingdom clock">05:00</div>
+      <div class="spoils"><div class="captured" id="capW"></div><span class="lead" id="advW" title="Ahead in material (pawn 1, knight or bishop 3, rook 5, queen 9)"></span></div>
+    </aside>
+    <div id="tide" class="hidden" role="group" aria-label="Win chance">
+      <div class="tide-bar" id="tideBar" title="Chance of winning (a draw counts as half)"><i id="tideFill"></i></div>
+      <span class="tide-n holy" id="tideW">50%</span><span class="tide-n dark" id="tideB">50%</span>
+    </div>
+    <aside class="plate dark" id="cardB" aria-label="Dragon Legion">
+      <div class="crest" aria-hidden="true"></div>
+      <div class="who">
+        <h2>Dragon Legion</h2>
+        <div class="role" id="roleB">AI</div>
+      </div>
+      <div class="clock hidden" id="clockB" role="timer" aria-label="Dragon Legion clock">05:00</div>
+      <div class="spoils"><div class="captured" id="capB"></div><span class="lead" id="advB" title="Ahead in material (pawn 1, knight or bishop 3, rook 5, queen 9)"></span></div>
+    </aside>
+  </div>
+
+  <nav id="tools" aria-label="Game controls">
+    <button id="btnUndo" class="tool" data-tip="Take back" data-key="Ctrl+Z" aria-label="Take back your last move"><svg><use href="#t-undo"/></svg></button>
+    <button id="btnHint" class="tool" data-tip="Hint" data-key="H" aria-label="Ask for a hint"><svg><use href="#t-hint"/></svg></button>
+    <button id="btnTactical" class="tool" data-tip="See the board from above" data-key="T" aria-label="See the board from above" aria-pressed="false"><svg><use href="#t-above"/></svg></button>
+    <button id="btnFlip" class="tool roomy" data-tip="Other side" data-key="R" aria-label="Turn the board to the other side"><svg><use href="#t-flip"/></svg></button>
+    <button id="btnMoves" class="tool compact-only" aria-label="Move list" aria-pressed="false" aria-controls="logPanel"><svg><use href="#t-moves"/></svg></button>
+    <button id="btnMenu" class="tool" data-tip="Menu" data-key="Esc" aria-label="Menu" aria-haspopup="dialog"><svg><use href="#t-menu"/></svg></button>
+  </nav>
+
+  <section id="logPanel" aria-label="Moves">
+    <div id="analysisPanel" class="hidden">
+      <div id="evalChart" title="Holy Kingdom's win chance over the game. Click to go to a move."></div>
+      <div id="stepCard" aria-live="polite"></div>
+    </div>
+    <div id="openingName" class="opening hidden"></div>
+    <ol id="moveLog" aria-label="Move list"></ol>
+    <div id="tideNote" class="hidden" aria-live="polite"></div>
+    <div class="replay-bar">
+      <button id="btnStepStart" class="tool" title="Start of game" aria-label="Start of game"><svg><use href="#t-first"/></svg></button>
+      <button id="btnStepPrev" class="tool" title="Previous move (←)" aria-label="Previous move"><svg><use href="#t-prev"/></svg></button>
+      <button id="btnStepPlay" class="tool" title="Play through the game (Space)" aria-label="Play through the game" aria-pressed="false"><svg><use href="#t-play"/></svg></button>
+      <button id="btnStepNext" class="tool" title="Next move (→)" aria-label="Next move"><svg><use href="#t-next"/></svg></button>
+      <button id="btnStepLive" class="tool" title="Latest position" aria-label="Latest position"><svg><use href="#t-last"/></svg></button>
+    </div>
+  </section>
+
+  <!-- The campaign goal, and one line for everything the game has to say -->
+  <div id="crown">
+    <div id="goal" class="hidden" role="status"></div>
+    <div id="toast" aria-hidden="true"></div>
+  </div>
+
+  <!-- Slips: whatever needs an answer comes up here, under the board -->
+  <div id="slips">
+    <div id="hintCard" class="slip hidden" role="status" aria-live="polite">
+      <p><b id="hintSan"></b> <span id="hintDesc"></span></p>
+      <div class="acts">
+        <button id="btnHintMore" class="btn">Show piece</button>
+        <button id="btnHintPlay" class="btn">Play it</button>
+        <button id="btnHintDismiss" class="btn quiet">Hide</button>
+      </div>
+    </div>
+    <div id="drawOfferBanner" class="slip hidden" role="alertdialog" aria-labelledby="drawOfferText">
+      <p id="drawOfferText">Your opponent offers a draw.</p>
+      <div class="acts"><button id="btnAcceptDraw" class="btn">Accept</button><button id="btnDeclineDraw" class="btn quiet">Decline</button></div>
+    </div>
+    <div id="puzzleBanner" class="slip hidden" role="status">
+      <p id="puzzleText"></p>
+      <div class="acts"><button id="btnPuzzleNext" class="btn hidden">Next puzzle</button><button id="btnPuzzleAnswer" class="btn quiet">Show answer</button><button id="btnPuzzleLeave" class="btn quiet">Leave</button></div>
+    </div>
+    <div id="reviewBanner" class="slip hidden" role="status">
+      <button id="btnReviewPrev" class="tool" aria-label="Previous move"><svg><use href="#t-prev"/></svg></button>
+      <p id="reviewText"></p>
+      <button id="btnReviewNext" class="tool" aria-label="Next move"><svg><use href="#t-next"/></svg></button>
+      <button id="btnBackLive" class="btn">Back to the game</button>
+    </div>
+    <form id="moveForm" class="slip" autocomplete="off">
+      <input id="moveInput" type="text" spellcheck="false" placeholder="e4, Nf3, O-O" aria-label="Type a move, then press Enter" aria-describedby="moveErr" />
+      <div id="moveErr" class="move-err hidden" role="alert"></div>
+    </form>
+  </div>
+
+  <div id="moveBadge" class="hidden" aria-hidden="true"></div>
+  <div id="tooltip" class="hidden" aria-hidden="true"></div>
+
+  <!-- Title -->
+  <div class="modal" id="startModal" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <section class="t-page home" id="pgHome">
+      <h1 id="startTitle" class="wordmark"><span>Cinder</span> <span><em>&amp;</em> Crown</span></h1>
+      <nav class="t-menu" aria-label="Main menu">
+        <button id="btnResume" class="hidden"><b>Continue</b><span id="resumeSummary"></span></button>
+        <button id="btnPlay"><b>Play</b><span>Against the AI or a friend</span></button>
+        <button id="btnCampaign"><b>Campaign</b><span id="campaignSub"></span></button>
+        <button id="btnCouncil"><b>Puzzles</b><span id="councilCount"></span></button>
+        <button id="btnRecords"><b>Records</b><span id="ratingBadge"></span></button>
+        <button id="btnStartSettings"><b>Settings</b><span>Sound, camera, picture</span></button>
+      </nav>
+    </section>
+
+    <section class="t-page muster hidden" id="pgPlay" aria-labelledby="musterTitle">
+      <button class="back" id="btnMusterBack"><svg><use href="#t-back"/></svg>Back</button>
+      <h2 id="musterTitle" class="sr-only">Set up a game</h2>
+      <div class="windows" role="group" aria-label="Who plays">
+        <button class="window holy" data-mode="ai-w"><span class="pane" aria-hidden="true"></span><b>Holy Kingdom</b><span>You play White</span></button>
+        <button class="window dark" data-mode="ai-b"><span class="pane" aria-hidden="true"></span><b>Dragon Legion</b><span>You play Black</span></button>
+        <button class="window both" data-mode="online"><span class="pane" aria-hidden="true"></span><b>Two Warlords</b><span>Two players, online</span></button>
+        <button class="window spec" data-mode="ai-ai"><span class="pane" aria-hidden="true"></span><b>Spectacle</b><span>Watch the AI fight itself</span></button>
+      </div>
+      <div class="terms">
+        <div class="term" id="difficulty" role="group" aria-label="Opponent">
+          <h3>Opponent</h3>
+          <div class="opts">
+            <button data-level="peasant" title="Brand new to war: often misses what you threaten">Peasant</button>
+            <button data-level="squire" title="Grabs what it sees, but often misses your reply">Squire</button>
+            <button data-level="knight" title="Takes free pieces and guards its own; misses a threat now and then">Knight</button>
+            <button data-level="champion" title="Looks two moves ahead; an occasional slip">Champion</button>
+            <button data-level="warlord" title="Looks three moves ahead and rarely slips">Warlord</button>
+            <button data-level="archmage" title="The full engine at full strength, no mercy">Archmage</button>
+          </div>
+          <p id="levelHint" aria-live="polite"></p>
+        </div>
+        <p class="term hidden" id="lobbyIntro">Play somebody on another computer. Create a room or join one, and the war begins when you are both ready. No account needed.</p>
+        <div class="term" id="clockRow" role="group" aria-label="Clock">
+          <h3>Clock</h3>
+          <div class="opts">
+            <button data-clock="none">None</button>
+            <button data-clock="rapid">10 min</button>
+            <button data-clock="blitz">5 min +3</button>
+            <button data-clock="bullet">1 min +1</button>
+          </div>
+        </div>
+        <div class="go">
+          <button id="btnBegin" class="begin">Begin</button>
+          <p id="beginNote" class="hidden" role="status">This replaces your unfinished game.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="t-page lobby hidden" id="pgLobby" aria-labelledby="lobbyTitle">
+      <button class="back" id="btnLobbyBack"><svg><use href="#t-back"/></svg>Back</button>
+      <div class="lobby-top">
+        <h2 id="lobbyTitle">Two Warlords</h2>
+        <label class="field">Your name <input id="lobbyName" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Warlord" /></label>
+      </div>
+      <p id="lobbyOffline" class="hidden" role="status">The lobby can’t be reached. Check your internet connection; the game keeps trying.</p>
+
+      <div class="lobby-cols" id="lobbyBrowse">
+        <div>
+          <h3>Create a room</h3>
+          <div class="term" role="group" aria-label="Your army"><h4>Your army</h4>
+            <div class="opts" id="lobbyArmy"><button data-army="w">Holy Kingdom</button><button data-army="b">Dragon Legion</button></div></div>
+          <div class="term" role="group" aria-label="Clock"><h4>Clock</h4>
+            <div class="opts" id="lobbyClock"><button data-clock="none">None</button><button data-clock="rapid">10 min</button><button data-clock="blitz">5 min +3</button><button data-clock="bullet">1 min +1</button></div></div>
+          <button id="btnCreateRoom" class="begin">Create room</button>
+        </div>
+        <div>
+          <h3>Join a room</h3>
+          <form id="joinForm" class="field"><label for="joinCode">Room code</label> <input id="joinCode" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7QPD" /><button id="btnJoinCode" class="btn">Join</button></form>
+          <p id="lobbyLine" role="alert"></p>
+          <h4>Open rooms</h4>
+          <ul id="roomList"></ul>
+          <p id="roomsLine" role="status"></p>
+        </div>
+        <button id="btnOneScreen" class="link">Play on this screen instead, taking turns</button>
+      </div>
+
+      <div class="lobby-room hidden" id="lobbyRoom">
+        <div class="room-head"><span>Room</span> <b id="roomCode"></b><button id="btnInvite" class="btn">Copy invite link</button></div>
+        <div class="seats">
+          <div class="seat holy" id="seatW"><span class="pane" aria-hidden="true"></span><h3>Holy Kingdom</h3><b id="seatWName"></b><span id="seatWState"></span></div>
+          <button id="btnSwapSeats" class="btn quiet">Swap sides</button>
+          <div class="seat dark" id="seatB"><span class="pane" aria-hidden="true"></span><h3>Dragon Legion</h3><b id="seatBName"></b><span id="seatBState"></span></div>
+        </div>
+        <div class="term" id="roomTerms" role="group" aria-label="Clock"><h4>Clock</h4>
+          <div class="opts" id="roomClock"><button data-clock="none">None</button><button data-clock="rapid">10 min</button><button data-clock="blitz">5 min +3</button><button data-clock="bullet">1 min +1</button></div></div>
+        <button id="btnReady" class="begin">Ready</button>
+        <p id="roomLine" role="status"></p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Pages that open along the left while the hall stays in view -->
+  <div class="modal side hidden" id="warMenu" role="dialog" aria-modal="true" aria-labelledby="warMenuTitle">
+    <div class="page">
+      <h2 id="warMenuTitle">Paused</h2>
+      <p class="lede" id="warMenuSub"></p>
+      <nav class="t-menu">
+        <button id="wmResume"><b id="wmResumeText">Resume</b></button>
+        <button id="wmResults" class="hidden"><b>Results</b></button>
+        <button id="wmSettings"><b>Settings</b></button>
+        <button id="wmDraw"><b>Offer a draw</b></button>
+        <button id="wmResign" class="danger"><b>Resign</b></button>
+        <button id="wmNew"><b id="wmNewText">Leave</b><span id="wmNewSub"></span></button>
+      </nav>
+      <div class="foot"><button id="btnCopyPgn" class="link">Copy the moves</button><button id="wmKeys" class="link keys-only">Keyboard shortcuts</button></div>
+    </div>
+  </div>
+
+  <div class="modal side hidden" id="overModal" role="dialog" aria-modal="true" aria-labelledby="overTitle">
+    <div class="page over">
+      <h1 id="overTitle">Victory</h1>
+      <p class="lede" id="overText"></p>
+      <div id="overScore" class="over-score hidden"></div>
+      <div class="acts">
+        <button id="btnRematch" class="begin">Rematch</button>
+        <button id="btnReview" class="btn">Review the game</button>
+      </div>
+      <div id="overAnalysis" aria-live="polite"></div>
+      <div class="foot">
+        <button id="btnRetry" class="link hidden"></button>
+        <button id="btnSwap" class="link hidden">Rematch, other side</button>
+        <button id="btnOverBoard" class="link">Look at the board</button>
+        <button id="btnAgain" class="link">Main menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal side hidden" id="questModal" role="dialog" aria-modal="true" aria-labelledby="questTitle">
+    <div class="page over">
+      <p class="kicker" id="questKicker"></p>
+      <h1 id="questTitle">Battle Won</h1>
+      <p class="lede" id="questLine"></p>
+      <ul id="questStars" class="quest-stars"></ul>
+      <div class="acts">
+        <button id="btnQuestNext" class="begin">Next battle</button>
+        <button id="btnQuestRetry" class="btn">Fight again</button>
+      </div>
+      <div class="foot">
+        <button id="btnQuestMap" class="link">War map</button>
+        <button id="btnQuestBoard" class="link">Look at the board</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal side hidden" id="settingsPop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="page settings">
+      <button class="back" id="btnCloseSettings"><svg><use href="#t-back"/></svg>Back</button>
+      <h2 id="settingsTitle">Settings</h2>
+      <section>
+        <h3>Sound</h3>
+        <label class="row"><span>Volume</span><input type="range" id="volSlider" min="0" max="100" value="55" /><output id="volOut" aria-hidden="true"></output></label>
+        <label class="row"><span>Music</span><input type="range" id="musicSlider" min="0" max="100" value="60" /><output id="musicOut" aria-hidden="true"></output></label>
+      </section>
+      <section>
+        <h3>Game</h3>
+        <button id="btnCoach" class="sw" aria-pressed="false"><b>Coach</b><span>Shows who is winning and grades every move</span></button>
+        <div class="row"><span>Battle speed</span>
+          <div class="opts" id="speedSeg" role="group" aria-label="Battle speed"><button data-speed="2">Slow</button><button data-speed="0">Normal</button><button data-speed="1">Fast</button></div>
+        </div>
+      </section>
+      <section>
+        <h3>Camera</h3>
+        <button id="btnActionCam" class="sw" aria-pressed="true"><b>Action camera</b><span>Swings in close for captures</span></button>
+        <button id="btnFixedCam" class="sw" aria-pressed="false"><b>Fixed camera</b><span>One steady view, no turning or zoom</span></button>
+        <button id="btnReducedMotion" class="sw" aria-pressed="false"><b>Reduced motion</b><span>No shake, no flashes, short animations</span></button>
+      </section>
+      <section>
+        <h3>Picture</h3>
+        <div class="row"><span>Detail</span>
+          <div class="opts" id="detailSeg" role="group" aria-label="Picture detail"><button data-detail="low">Low</button><button data-detail="balanced">Medium</button><button data-detail="high">High</button></div>
+        </div>
+        <p class="note" id="detailNote" aria-live="polite"></p>
+      </section>
+      <div class="foot keys-only"><button type="button" id="btnKeysSettings" class="link">Keyboard shortcuts</button></div>
+    </div>
+  </div>
+
+  <!-- Full pages -->
+  <div class="modal full hidden" id="mapModal" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
+    <div class="page wide">
+      <header><button class="back" data-close="mapModal"><svg><use href="#t-back"/></svg>Back</button><h2 id="mapTitle">The Ashen Crown</h2><span id="mapStars" class="tally"></span></header>
+      <div class="map-cols">
+        <div id="mapArt" class="map-art" role="group" aria-label="Battles"></div>
+        <div id="mapDetail" class="map-detail"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal full hidden" id="councilModal" role="dialog" aria-modal="true" aria-labelledby="councilTitle">
+    <div class="page">
+      <header><button class="back" data-close="councilModal"><svg><use href="#t-back"/></svg>Back</button><h2 id="councilTitle">Puzzles</h2></header>
+      <p class="lede">Positions from your own games where you missed something better.</p>
+      <div id="councilList"></div>
+    </div>
+  </div>
+
+  <div class="modal full hidden" id="recordsModal" role="dialog" aria-modal="true" aria-labelledby="recordsTitle">
+    <div class="page">
+      <header><button class="back" data-close="recordsModal"><svg><use href="#t-back"/></svg>Back</button><h2 id="recordsTitle">Records</h2></header>
+      <div id="recordsBody"></div>
+    </div>
+  </div>
+
+  <div class="modal full hidden" id="keysModal" role="dialog" aria-modal="true" aria-labelledby="keysTitle">
+    <div class="page">
+      <header><button class="back" data-close="keysModal"><svg><use href="#t-back"/></svg>Back</button><h2 id="keysTitle">Keyboard</h2></header>
+      <dl class="keys">
+        <div><dt><kbd>/</kbd></dt><dd>Type a move</dd></div>
+        <div><dt><kbd>Ctrl</kbd> <kbd>Z</kbd></dt><dd>Take back</dd></div>
+        <div><dt><kbd>H</kbd></dt><dd>Hint</dd></div>
+        <div><dt><kbd>Space</kbd></dt><dd>Hurry a clash</dd></div>
+        <div><dt><kbd>T</kbd></dt><dd>View from above</dd></div>
+        <div><dt><kbd>R</kbd></dt><dd>Other side of the board</dd></div>
+        <div><dt><kbd>W</kbd></dt><dd>Coach on or off</dd></div>
+        <div><dt><kbd>S</kbd></dt><dd>Sound on or off</dd></div>
+        <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Step through the moves</dd></div>
+        <div><dt><kbd>End</kbd></dt><dd>Back to the latest move</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>Cancel, or open the menu</dd></div>
+        <div><dt><kbd>?</kbd></dt><dd>This page</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="modal full hidden" id="copyModal" role="dialog" aria-modal="true" aria-labelledby="copyTitle">
+    <div class="page">
+      <header><button class="back" data-close="copyModal"><svg><use href="#t-back"/></svg>Back</button><h2 id="copyTitle">Copy</h2></header>
+      <p class="lede">Select the text and copy it.</p>
+      <textarea id="copyText" readonly rows="6"></textarea>
+    </div>
+  </div>
+
+  <div class="modal mid hidden" id="promoModal" role="dialog" aria-modal="true" aria-labelledby="promoTitle">
+    <div class="promo">
+      <h2 id="promoTitle">Ascension</h2>
+      <div class="promo-choices" id="promoChoices"></div>
+      <button id="btnPromoCancel" class="link">Cancel the move</button>
+    </div>
+  </div>
+
+  <div id="loading">
+    <div class="wordmark" aria-hidden="true"><span>Cinder</span> <span><em>&amp;</em> Crown</span></div>
+    <div id="loadingText">Lighting the candles…</div>
+  </div>
+
+  <script>
+    window.addEventListener('error', (e) => {
+      const el = document.getElementById('loadingText');
+      if (el && !document.getElementById('loading').classList.contains('done')) {
+        el.innerHTML = 'Could not load the 3D engine.<br/><small style="opacity:.7">Reload the page. If it keeps failing, make sure the vendor folder sits next to index.html.</small>';
+      }
+    });
+  </script>
+  <script id="fileNotice">
+    // Browsers won't load the game's module files from a double-clicked file, so say what to do
+    // instead of spinning forever. (Removed from Play.html by tools/build-play.mjs.)
+    if (location.protocol === 'file:') {
+      document.getElementById('loading').classList.add('stopped');
+      document.getElementById('loadingText').innerHTML =
+        'This page can\'t start when opened as a file.<br/>' +
+        '<small style="opacity:.8">Double-click <b>Start Game Server.cmd</b> in the same folder instead.</small>';
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
