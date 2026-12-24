@@ -2318,7 +2318,8 @@ let army = prefs.army === 'b' ? 'b' : 'w', lobbyNote = '', foeSeen = false;
 const CLOCK_WORDS = { none: 'no clock', rapid: '10 minutes each', blitz: '5 minutes each, plus 3 seconds a move', bullet: '1 minute each, plus 1 second a move' };
 const setText = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
 // The address a friend can open: this page's own when it is on the web, else the game's home (the lobby is the same)
-const inviteBase = location.protocol === 'https:' && !globalThis.claude ? location.origin + location.pathname : GAME_URL;
+const IN_CLAUDE = !!globalThis.claude || /(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname); // that page may not open connections
+const inviteBase = location.protocol === 'https:' && !IN_CLAUDE ? location.origin + location.pathname : GAME_URL;
 
 function openLobby() {
   mode = 'online';
@@ -2399,7 +2400,7 @@ $('btnOneScreen').onclick = (e) => {
   }
   browse(false); leaveRoom(); mode = 'pvp'; $('startModal').classList.add('hidden'); newGame();
 };
-if (globalThis.claude) $('lobbyOffline').textContent = `This page can’t go online. To play somebody on another computer, both open ${GAME_URL.slice(8)}`;
+if (IN_CLAUDE) $('lobbyOffline').textContent = `This page can’t go online. To play somebody on another computer, both open ${GAME_URL.slice(8)}`;
 // an invite link: the page's address ends in #room- and the code
 function openInvite() {
   const m = /^#room-([A-Za-z0-9]{5})$/.exec(location.hash);
