@@ -549,4 +549,4 @@ body.rail #slips { bottom: 8px; width: min(480px, 60vw); }
 body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 /* only the topmost page shows its lettering; and the hall behind the title can be dragged */
 .modal:has(~ .modal:not(.hidden, #promoModal)) > * { visibility: hidden; }
-#startModal { pointer-events: none; } #startModal .muster { pointer-events: auto; }
+#startModal { pointer-events: none; } #startModal :is(.muster, .lobby) { pointer-events: auto; }
